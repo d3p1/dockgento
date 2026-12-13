@@ -146,3 +146,28 @@ FROM magento/magento-cloud-docker-php:8.3-cli-1.4.9
     USER www
     RUN composer global require mage2tv/magento-cache-clean
     USER root
+
+    ##
+    # @note Improve the interactive Bash experience at system level,
+    #       so it applies to every user (`root` and `www`)
+    # @note Install `bash-completion` because the base image only ships
+    #       the completion scripts of some packages, but not the loader
+    # @note Generate Composer completion only when the installed
+    #       Composer version supports it (`completion` command)
+    # @note Load every `*.bashrc` file from `/etc/bash.bashrc.d/`,
+    #       so it is possible to add extra configuration by mounting
+    #       a file in that folder
+    # @link https://github.com/magento/magento-cloud-docker/blob/1.4.9/images/php/cli/Dockerfile
+    # @link https://getcomposer.org/doc/03-cli.md#completion
+    ##
+    RUN apt-get update && \
+        apt-get install -y --no-install-recommends bash-completion && \
+        rm -rf /var/lib/apt/lists/*
+    RUN if COMPOSER_ALLOW_SUPERUSER=1 composer list --raw --no-plugins 2>/dev/null | grep -q '^completion '; then \
+            COMPOSER_ALLOW_SUPERUSER=1 composer completion bash --no-plugins > /usr/share/bash-completion/completions/composer; \
+        fi
+    COPY etc/dockgento.bashrc /etc/bash.bashrc.d/
+    RUN printf '\n%s\n%s\n' \
+            '# Load extra interactive configuration (dockgento)' \
+            'for f in /etc/bash.bashrc.d/*.bashrc; do [ -r "$f" ] && . "$f"; done; unset f' \
+            >> /etc/bash.bashrc
