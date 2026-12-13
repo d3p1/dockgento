@@ -1,3 +1,11 @@
+## [1.27.3](https://github.com/d3p1/dockgento/compare/v1.27.2...v1.27.3) (2026-12-13)
+
+
+### Bug Fixes
+
+* improve bash experience for PHP CLI container [[#1](https://github.com/d3p1/dockgento/issues/1)] ([eff4e89](https://github.com/d3p1/dockgento/commit/eff4e899b79e18229edbf173654cd0158633a4da))
+* move www home directory from project folder to a custom one in PHP CLI/Dev containers [[#1](https://github.com/d3p1/dockgento/issues/1)] ([4e0cd8a](https://github.com/d3p1/dockgento/commit/4e0cd8ad284baa1c6528dd29a9c6cbbbc3b77bcc))
+
 ## [1.27.2](https://github.com/d3p1/dockgento/compare/v1.27.1...v1.27.2) (2026-08-23)
 
 
