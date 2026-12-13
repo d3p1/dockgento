@@ -82,6 +82,22 @@ FROM d3p1/magento-php:7.3-fpm
     ENV PHP_EXTENSIONS="bcmath bz2 calendar exif gd gettext intl mysqli pdo_mysql redis soap sockets sodium sysvmsg sysvsem sysvshm xsl zip pcntl xdebug"
 
     ##
+    # @note Move the `www` home directory out of the Magento root.
+    #       The base image sets it to `/app`, where the project source
+    #       code is mounted, so user files (Bash history, Git and SSH
+    #       configuration, caches...) end up inside the project
+    # @note It is used `usermod` (and not only the `HOME` environment
+    #       variable) because some tools (like SSH) read the home
+    #       directory from `/etc/passwd`
+    # @note It is not used the `-m` option of `usermod`, because it
+    #       would move the content of `/app`
+    # @link https://github.com/magento/magento-cloud-docker/blob/1.4.9/images/php/cli/Dockerfile
+    ##
+    RUN mkdir -p /home/www && \
+        chown www:www /home/www && \
+        usermod -d /home/www www
+
+    ##
     # @note Add custom entrypoint to include startup logic
     # @link https://github.com/magento/magento-cloud-docker/blob/9998e5615a37cc584ac26b236104ae040aa6e0c5/images/php/fpm/Dockerfile#L72
     ##

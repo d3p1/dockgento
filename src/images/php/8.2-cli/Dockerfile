@@ -160,3 +160,19 @@ FROM magento/magento-cloud-docker-php:8.2-cli-1.3.7
             '# Load extra interactive configuration (dockgento)' \
             'for f in /etc/bash.bashrc.d/*.bashrc; do [ -r "$f" ] && . "$f"; done; unset f' \
             >> /etc/bash.bashrc
+
+    ##
+    # @note Move the `www` home directory out of the Magento root.
+    #       The base image sets it to `/app`, where the project source
+    #       code is mounted, so user files (Bash history, Git and SSH
+    #       configuration, caches...) end up inside the project
+    # @note It is used `usermod` (and not only the `HOME` environment
+    #       variable) because some tools (like SSH) read the home
+    #       directory from `/etc/passwd`
+    # @note It is not used the `-m` option of `usermod`, because it
+    #       would move the content of `/app`
+    # @link https://github.com/magento/magento-cloud-docker/blob/1.4.9/images/php/cli/Dockerfile
+    ##
+    RUN mkdir -p /home/www && \
+        chown www:www /home/www && \
+        usermod -d /home/www www
